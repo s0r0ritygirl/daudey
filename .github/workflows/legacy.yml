@@ -8,7 +8,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: MorizBrasco/amer
-          ref: 32133d54b89327a4639a650539f45d9ba68ad235 # amer-legacy, v6.0.0
+          ref: 25edeeccc74d0b2423d502ec297b7afa5c717902 # amer-legacy, v6.0.4
       - name: Apply rain/weather fix patch
         shell: bash
         run: |
@@ -25,5 +25,5 @@ jobs:
           cargo build --release --bin larp
       - uses: actions/upload-artifact@v4
         with:
-          name: larp-legacy-rainfix-amer600
+          name: larp-legacy-rainfix-amer604
           path: target/release/larp.exe
