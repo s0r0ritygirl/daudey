@@ -9,11 +9,13 @@ jobs:
         with:
           repository: MorizBrasco/amer
           ref: 25edeeccc74d0b2423d502ec297b7afa5c717902 # amer-legacy, v6.0.4
-      - name: Apply rain/weather fix patch
+      - name: Apply rain/weather and VODKA pool fix patches
         shell: bash
         run: |
           curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${{ github.repository }}/contents/rain6.patch?ref=${{ github.ref_name }}" -o density.patch
           git apply --whitespace=nowarn density.patch
+          curl -fsSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${{ github.repository }}/contents/pool6.patch?ref=${{ github.ref_name }}" -o pool.patch
+          git apply --whitespace=nowarn pool.patch
           git status --short
       - name: Toolchain
         shell: bash
@@ -25,5 +27,5 @@ jobs:
           cargo build --release --bin larp
       - uses: actions/upload-artifact@v4
         with:
-          name: larp-legacy-rainfix-amer604
+          name: larp-legacy-rainfix-poolfix-amer604
           path: target/release/larp.exe

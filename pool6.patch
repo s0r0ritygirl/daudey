@@ -1,0 +1,33 @@
+diff --git a/crates/larp-gpu/src/pager.rs b/crates/larp-gpu/src/pager.rs
+index 797cf0d..2e023bd 100644
+--- a/crates/larp-gpu/src/pager.rs
++++ b/crates/larp-gpu/src/pager.rs
+@@ -318,8 +318,14 @@ fn lower_budget() {
+             at.write_volatile(c[1]);
+         }
+     }
+-    // SAFETY: the title's pool budget, as above.
+-    unsafe { (t.budget as *mut u64).write_volatile(asked) };
++    // A budget the launch asked for: VODKA's way (skuza-oss/vodka), as in the
++    // v3 to v5 builds -- the title's own total stays and only the category
++    // budgets above scale, so the title thins what it streams and no load is
++    // refused for want of pool budget. Auto: AMER's elastic pool.
++    if from == BUDGET_AUTO {
++        // SAFETY: the title's pool budget, as above.
++        unsafe { (t.budget as *mut u64).write_volatile(asked) };
++    }
+     BUDGET_FROM.store(from, Relaxed);
+     if from == BUDGET_AUTO {
+         TITLE_OWN_BUDGET.store(own, Relaxed);
+@@ -332,8 +338,9 @@ fn lower_budget() {
+     }
+     let mb = |i: usize| categories.iter().map(|c| format!("{:.1}", c[i] as f64 / 1048576.0)).collect::<Vec<_>>().join(", ");
+     tracing::info!(
+-        "streamed memory: the title's pool budget lowered from {} MB to {} MB ({}), its category budgets from {} MB to {} MB",
+-        own >> 20,
++        "streamed memory: the title's pool budget {} at {} MB, category target {} MB ({}), its category budgets from {} MB to {} MB",
++        if from == BUDGET_AUTO { "elastic from" } else { "kept (pool fix)" },
++        if from == BUDGET_AUTO { asked >> 20 } else { own >> 20 },
+         asked >> 20,
+         source,
+         mb(0),
